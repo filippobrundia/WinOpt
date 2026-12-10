@@ -1,43 +1,34 @@
 # Come contribuire a WinOpt
 
-Grazie per l'interesse. Contributi benvenuti — segui queste linee guida per mantenere il progetto coerente e sicuro.
+Grazie per l'interesse. Contributi benvenuti — segui queste linee guida per mantenere il progetto coerente, reversibile e sicuro.
 
 ---
 
 ## Prima di aprire una Pull Request
 
-1. **Testa su VM** — non inviare script non testati. Usa una VM Windows 11 pulita.
-2. **Un modulo per PR** — non mescolare modifiche a moduli diversi nella stessa PR.
-3. **Segui lo stile esistente** — logging con `Write-Log`, backup prima delle modifiche, `Assert-Admin` come safety net.
-
-## Struttura di un modulo
-
-Ogni modulo deve:
-- Usare `Write-Log $Log "messaggio" "LEVEL"` per tutti i messaggi (OK/WARN/FAIL/SKIP/INFO)
-- Fare backup di registro/servizi/task prima di modificare
-- Terminare con `Write-WinOptFooter`
-- Avere un commento in testa che descrive cosa fa il modulo
+1. **Testa la suite automatica** — ogni modifica deve passare la validazione AST/XAML e tutti i test in `Tests\` (non-LIVE/non-Sandbox).
+2. **Un dominio o fix per PR** — evita di mescolare modifiche non correlate nella stessa PR.
+3. **Rispetta la filosofia del progetto** — nessuna metrica/punteggio inventato, verifica reale post-scrittura (`VerifyEngine`), adozione dello stato pre-esistente (`AdoptionSnapshot`), reversibilità garantita, nessun riavvio o riparazione automatica.
 
 ## Cosa accettiamo
 
-- Fix di bug documentati con descrizione del problema
-- Nuove chiavi di registro privacy/performance ben documentate
-- Aggiornamento pattern debloat o startup per nuove app bloatware
-- Miglioramenti al logging o alla gestione errori
+- Fix di bug documentati con causa reale e test di regressione
+- Nuove policy Windows 11 / browser verificate su documentazione ufficiale Microsoft/Mozilla
+- Miglioramenti a diagnostica, manutenzione nativa CLI o usabilità GUI/CLI
 
 ## Cosa non accettiamo
 
-- Modifiche che disabilitano Windows Defender o componenti di sicurezza
-- Modifiche aggressive a driver o componenti kernel
-- Script che scaricano contenuto da internet durante l'esecuzione
-- Rimozione dei meccanismi di backup/restore
+- Modifiche che disabilitano Windows Defender, Tamper Protection o componenti di sicurezza
+- Tweak placebo non verificati, registry cleaner o RAM cleaner
+- Modifiche a driver kernel o servizi protetti nella blocklist strutturale
+- Rimozione dei meccanismi di `AdoptionSnapshot` / `Verify` / conferma esplicita
 
 ## Segnalare un bug
 
-Apri una Issue con:
-- Versione Windows (build esatta: `winver`)
-- Modulo che ha causato il problema
-- Contenuto del log in `C:\WinOpt\Logs\`
+Apri una Issue indicando:
+- Versione di WinOpt (`VERSION`) e build esatta di Windows (`winver`)
+- Azione eseguita (GUI o CLI) e profilo selezionato
+- Estratto del log tecnico in `Logs\Data\` (senza dati sensibili)
 - Comportamento atteso vs comportamento osservato
 
 ## Segnalare un problema di sicurezza

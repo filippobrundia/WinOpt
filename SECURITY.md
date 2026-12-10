@@ -4,8 +4,9 @@
 
 | Versione | Supportata |
 |---|---|
-| 2.5.7 | ✅ Sì |
-| < 2.5.7 | ❌ No |
+| 3.4.x | ✅ Sì |
+| 3.x (< 3.4) | ❌ No |
+| 2.5.x | ❌ No (legacy) |
 
 ## Segnalare una vulnerabilità
 
@@ -21,11 +22,11 @@ Se trovi una vulnerabilità (es. script che può essere usato per privilege esca
 ## Cosa consideriamo una vulnerabilità
 
 - Comportamenti che permettono esecuzione di codice arbitrario non intenzionale
-- Script che scaricano ed eseguono contenuto remoto non verificato
-- Meccanismi di backup/restore che sovrascrivono file di sistema in modo non sicuro
+- Download/esecuzione di contenuto remoto non verificato o fuori dai repository ufficiali dichiarati
+- Meccanismi di adozione/ripristino che sovrascrivono file o chiavi di sistema in modo non sicuro
 
 ## Cosa NON è una vulnerabilità
 
-- Il fatto che la suite disabilita servizi Windows (è il suo scopo dichiarato)
+- Il fatto che la suite disabiliti servizi o task di telemetria Windows documentati (è il suo scopo dichiarato)
 - Compatibilità con versioni Windows non supportate
-- Comportamento diverso da quanto documentato su configurazioni non standard
+- Comportamento diverso da quanto documentato su configurazioni aziendali/MDM non supportate

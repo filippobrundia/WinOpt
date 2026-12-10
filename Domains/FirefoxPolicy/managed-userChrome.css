@@ -1,0 +1,19 @@
+/* ==== FIREFOX SMART TUNED BEGIN ==== */
+
+/* Compattezza leggera, senza nascondere controlli o schede. */
+#nav-bar {
+  min-height: 34px !important;
+}
+#nav-bar .toolbarbutton-1 {
+  padding-inline: 1px !important;
+}
+#urlbar-container {
+  padding-block: 1px !important;
+}
+
+/* Il pulsante Download resta visibile quando è presente nella toolbar. */
+#downloads-button {
+  visibility: visible !important;
+}
+
+/* ==== FIREFOX SMART TUNED END ==== */

@@ -1,10 +1,12 @@
 # WinOpt
 
-> **Windows 11 the way it should be** — privacy, performance and zero bloat, reproducible on every reinstall.
+> **Windows 11 the way it should be** — privacy, performance and zero bloat, declarative, verifiable and reversible on every reinstall.
+>
+> 🇮🇹 [Leggi la documentazione in italiano (README_IT.md)](README_IT.md)
 
 ![Windows 11](https://img.shields.io/badge/Windows-11-0078D4?logo=windows11)
 ![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?logo=powershell)
-![Version](https://img.shields.io/badge/version-2.5.8-brightgreen)
+![Version](https://img.shields.io/badge/version-3.4.0-brightgreen)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
 ---
@@ -15,157 +17,75 @@
 
 ---
 
-## The problem it solves
+## What's new in v3.4.0 (evolution from v2.5.8)
 
-Windows 11 ships with active telemetry, Copilot, OneDrive, dozens of useless services and preinstalled apps you never asked for. You can disable them one by one — but after the next reinstall, it all starts over.
+WinOpt 3.x completely rebuilds the legacy script suite around a **declarative Core engine** (`Managed` / `Unmanaged`, pre-change `AdoptionSnapshot`, post-write `VerifyEngine`, and honest rollback) shared identically by both **WPF GUI** and **CLI**:
 
-WinOpt is a suite of scripts you run **once** after a clean Windows 11 installation and get a quiet, private and fast machine. The experience of running Windows LTSC, without buying a volume license or giving up the Store and security updates.
-
-**Who it's for**
-
-- People who reinstall Windows often and want to automate optimizations
-- People managing multiple PCs who want reproducible configurations
-- Power users, privacy-focused users, gamers who want to reduce background noise
-- People who want to understand what is being changed (everything is documented and logged)
-
-**Who it's NOT for**
-
-- People who actively use OneDrive, Teams consumer, Copilot or Windows Recall
-- Corporate environments managed by MDM/Intune
-- People who prefer to keep Windows in the default Microsoft configuration
-
----
-
-## What it does
-
-### Privacy
-- Disables telemetry, diagnostics, CEIP and advertising ID
-- Disables Cortana, Bing in search, Copilot and Windows Recall
-- Blocks Activity History, cross-device sync, Find My Device
-- Blocks automatic driver installation via Windows Update
-- DNS over HTTPS — Cloudflare 1.1.1.1 with fallback to local router DNS
-
-### Performance
-- Disables non-essential services: Xbox Live, DiagTrack, WerSvc, SysMain (on SSD)
-- Optimizes CPU parameters: NetworkThrottlingIndex, SystemResponsiveness
-- Fixed pagefile on SSD (eliminates fragmentation from dynamic resizing)
-- NTFS: disables 8.3 name generation and LastAccessTime update
-- Ultimate Performance power plan on desktops, High Performance on laptops
-
-### UI/UX
-- System dark mode, visible file extensions, Explorer opens "This PC"
-- Classic Windows 10 context menu (no "Show more options" click)
-- MenuShowDelay 20ms (from 400ms), WaitToKillAppTimeout 3000ms
-- Removes Game DVR and background app throttling
-
-### Edge
-- No auto-start, no background mode when closed
-- No shopping assistant, sidebar, Microsoft Rewards, Spotlight
-- uBlock Origin force-installed via policy
-- Do Not Track enabled, diagnostic data disabled
-
-### Debloat
-Removes ~30 preinstalled apps: Xbox, Teams consumer, Widgets, Clipchamp, BingNews, Cortana, OneDrive (optional), Office Hub, LinkedIn, WhatsApp Desktop and others.
-
-Intentionally kept: Store, Calculator, Photos, Notepad, Paint, Snipping Tool, Clock.
-
-### Included tools
-| Module | Function |
-|---|---|
-| ULTRA ADDON | Advanced optimizations: WSearch off, SysMain off, transparency disabled |
-| ONEDRIVE | Reversible on/off toggle with full registry and services backup |
-| APPS INSTALL | Silent installation via winget from a customizable JSON list |
-| CLEAN SAFE | Temp, browser cache, WER, thumbnail cache, Recycle Bin cleanup |
-| CLEAN DEEP | SAFE + Windows Update cache + DISM ComponentCleanup |
-| STARTUP CLEAN | Removal of bloatware autostart entries from Run keys |
-| VERIFY | Post-apply check with numeric score, detects drift after updates |
-| POWER BOOST | Optimal power plan with laptop/desktop detection |
+- **WPF GUI + CLI fallback (`WinOpt.cmd`)** — automatic Light/Dark theme following Windows, async background workers, structured Action History.
+- **3 Hardware-Aware Profiles (`BALANCED` / `PERFORMANCE` / `AGGRESSIVE`)**:
+  - `BALANCED` *(recommended default for modern PCs and older PCs with 16–32 GB RAM)*: privacy, telemetry, local-only Start search (`DisableSearchBoxSuggestions`), anti-nag (`SCOOBE`, account notifications), `FastStartup = OFF`, `TRIM = ON`, `Balanced` power plan on desktop & laptop, keeps `WSearch`, `SysMain`, `DPS` and `PcaSvc` intact.
+  - `PERFORMANCE` *(desktop)*: adds `HAGS = ON`, `High/Ultimate Performance` power plan on desktop, `Hibernate = OFF` on desktop, `Edge.HardwareAcceleration = ON`.
+  - `AGGRESSIVE` *(tight profile for dated/low-resource notebooks and PCs)*: disables visual effects/transparency, `WSearch`, `SysMain` (SSD-only verified by `HardwareDetect`), secondary services (`DPS`, `PcaSvc`, `MapsBroker`, `RemoteRegistry`, `WMPNetworkSvc`, `RetailDemo`), and tightens Edge `SleepingTabsTimeout` to 5 minutes (`300s`) — while keeping laptop `Balanced` power plan & Hibernate safe.
+- **Reversible Telemetry Scheduled Tasks (`ScheduledTasksDomain`)**: disables (never deletes) `Microsoft Compatibility Appraiser` (`CompatTelRunner`), `CEIP\Consolidator`, `CEIP\UsbCeip`, and `DiskDiagnosticDataCollector`.
+- **Independent UI/UX Presets (Windows UIUX + Edge UIUX)**: separate `APPLY / REVERT` toggles, completely independent from performance profiles, with automatic Explorer shell refresh.
+- **Microsoft Edge Core + Firefox Smart Tuned**:
+  - Edge: zero Startup Boost/Background Mode, Sleeping Tabs, `NetworkPredictionOptions = 2`, clean New Tab Page, **uBlock Origin Lite (MV3)** force-installed without touching existing policies.
+  - Firefox: balanced privacy/performance `policies.json` (`Locked: false`), `uBlock Origin` + `SponsorBlock` + `Video DownloadHelper`, clean toolbar/CSS, graceful close (`CloseMainWindow`) before Apply, atomic backup & revert.
+- **OneDrive 3-State Management**: **Keep / Enable**, **Disable (Reversible)**, or **Uninstall** (`OneDriveSetup.exe /uninstall` + Explorer pin cleanup + policy block — never deletes user files, always reinstallable).
+- **Deep Native Windows CLI Clean (`CleanActions`)**: Temp, WinGet cache, Delivery Optimization, WER, thumbnails, DirectX Shader Cache, crash dumps, `ipconfig /flushdns`, `DISM /StartComponentCleanup` (+ `/ResetBase` in Advanced), `cleanmgr /sagerun`, hardware-aware `Optimize-Volume` (`-ReTrim` SSD / `-Defrag` HDD only). Zero registry/RAM cleaners.
+- **Startup Optimizer v2**: interactive dialog scanning `Run` keys, `Startup` folders, and Windows 11 MSIX `StartupTask`s (reversible via `StartupApproved`/`State`, drivers & security structurally protected).
+- **Curated Software Manager (`winget`) + ArtCraft Launcher**: 24 curated apps, one-click `winget upgrade --all`, plus on-demand official MSI installer for **ArtCraft Launcher** (`storytold/craft-launcher`, or offline via `Software\Local\`).
+- **Read-Only Diagnostics & Guided Maintenance**: Quick Check / Full Audit, HTML+JSON report export (MAC redacted), SFC / DISM / CHKDSK / WinRE / Memory Test — never run automatically without explicit confirmation.
 
 ---
 
 ## How to use
 
-**Requirements**: Windows 11 (22H2, 23H2, 24H2 or 25H2) — PowerShell 5.1+ — Administrator account
+**Requirements**: Windows 11 (22H2, 23H2, 24H2, 25H2, 26H2) — Windows PowerShell 5.1+ — Portable (no installer required)
 
+```text
+1. Download WinOpt_3.4.0_Light.zip (ready to use) or WinOpt_3.4.0_GitHub.zip (includes Tests\) from Releases
+2. Extract to any local folder (e.g. C:\WinOpt\)
+3. Run WinOpt.cmd (launches WPF GUI; use "WinOpt.cmd -cli" for CLI mode)
+4. Review the HardwareDetect recommendation and preview before confirming any action
 ```
-1. Download WinOpt_2.5.8.zip from the Releases page
-2. Extract to a folder of your choice (e.g. C:\WinOpt-setup\)
-3. Right-click LAUNCHER.cmd → "Run as administrator"
-4. From the menu select → Q (QUICK STABLE)
-5. Read the on-screen summary when done
-6. Restart Windows
-```
-
-**QUICK STABLE** applies in the recommended order: BASELINE → EDGE → UIUX → VERIFY.
-This is the safe sequence for a complete first-time setup.
-
-All logs are saved to `C:\WinOpt\Logs\` with the name `MODULE_ACTION_DATE.log`.
 
 ---
 
-## Reversibility
+## Reversibility & Safety
 
-Before every change, a **system Restore Point** is automatically created.
-If something goes wrong: Start → type `rstrui` → Enter → follow the wizard.
-
-Original registry values, services and tasks are saved to `C:\WinOpt\State\Backup\`
-before every run. The OneDrive module uses these backups for full restoration.
+- **No silent restarts, no forced repairs, no registry/RAM cleaners.**
+- **Never disables Windows Defender** (hardens Defender Lite while respecting Tamper Protection).
+- **Structural blocklists** prevent touching kernel drivers, BitLocker, RDP, Windows Hello/Biometrics, networking stack, Store, WebView2, or App Installer.
+- **AdoptionSnapshot before first change**: WinOpt captures the real pre-existing machine state before modifying any declarative domain, enabling genuine restoration to your original state rather than guessed defaults.
+- **File integrity**: every release file hash is recorded in [MANIFEST_SHA256.txt](MANIFEST_SHA256.txt).
 
 ---
 
 ## Project structure
 
-```
+```text
 WinOpt/
-├── LAUNCHER.cmd                     ← Entry point — UAC elevation once only
-├── MANIFEST_SHA256.txt              ← SHA256 hash of all files for integrity verification
-├── Modules/
-│   ├── _COMMON/
-│   │   ├── Common.ps1               ← Shared functions (logging, registry, backup)
-│   │   └── Preflight.ps1            ← Pre-execution checks (PS version, space, admin)
-│   ├── Config/
-│   │   └── WinOpt.config.psd1       ← Configuration (profile, WSearch, DoH)
-│   ├── 01_BASELINE/                 ← Telemetry, services, tasks, debloat, DNS, pagefile
-│   ├── 02_UIUX/                     ← Dark mode, Explorer, context menu, animations
-│   ├── 03_EDGE/                     ← Edge policies + user preferences + uBlock
-│   ├── 04_VERIFY/                   ← System state check with score
-│   ├── 10_ULTRA_ADDON/              ← Advanced optimizations (run after BASELINE)
-│   ├── 20_ONEDRIVE/                 ← OneDrive management: OFF / ON / STATUS
-│   ├── 30_APPS/                     ← App installation via winget + JSON policy
-│   ├── 40_CLEAN/                    ← Disk cleanup: SAFE / DEEP / AUDIT
-│   ├── 50_STARTUP/                  ← Autostart entries cleanup
-│   └── 90_LAB/                      ← Power Boost (power plan)
-└── Docs/
-    ├── ARCHITECTURE.md              ← Internal architecture description
-    └── WinOpt_Complete_Guide_v2.5.8.docx  ← Full guide with explanation of every setting
+├── WinOpt.cmd / WinOpt.ps1          ← Entry point (WPF GUI with automatic CLI fallback)
+├── VERSION                          ← Single source of truth for release version (3.4.0)
+├── CHANGELOG.md                     ← Detailed release history
+├── MANIFEST_SHA256.txt              ← SHA-256 checksums of all package files
+├── Core/                            ← Declarative engine (State, Adoption, Policy, Plan, Restore, Verify, HardwareDetect)
+├── Domains/                         ← Optimization domains (Baseline01, Services, WindowsUpdate, Security, PowerPagefileStorage, EdgeCore, ScheduledTasks, WindowsUIUX, EdgeUIUX, Firefox, OneDrive, AppxDebloat, StartupOptimizer, SoftwareManager)
+├── Diagnostics/                     ← Read-only Quick Check / Full Audit + HTML/JSON report export
+├── Maintenance/                     ← SFC / DISM / CHKDSK / WinRE / Deep Verify / Native CLI Clean
+├── UI/                              ← WPF GUI (Light/Dark theme, async workers)
+├── State/ & Logs/                   ← Local runtime persistence & structured logs (never shipped in releases)
+├── Assets/                          ← Application icons (WinOpt.ico / WinOpt.png)
+└── Tests/                           ← Automated unit, integration, Sandbox and LIVE test suites
 ```
 
 ---
 
-## Technical documentation
+## Security & Contributing
 
-The file `TECHNICAL_GUIDE.md` in the root contains the complete developer documentation:
-architecture, every modified registry key, logic of each module and design decisions.
-
-The file `Docs/WinOpt_Complete_Guide_v2.5.8.docx` contains a detailed explanation of every single setting — what it does, why it is applied, and what value it is set to.
-
----
-
-## Security
-
-- Never disables Windows Defender
-- Does not touch system drivers or kernel components
-- Every change has automatic backup before execution
-- System Restore Point created before every run
-- File integrity verification via `MANIFEST_SHA256.txt`
-
-To report vulnerabilities or security issues see [SECURITY.md](SECURITY.md).
-
----
-
-## Contributing
-
-Pull requests welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+- To report vulnerabilities or security issues, see [SECURITY.md](SECURITY.md).
+- Pull requests and bug reports are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -181,4 +101,4 @@ Pull requests welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## License
 
-[MIT](LICENSE) — © 2025 WinOpt Contributors
+[MIT](LICENSE) — © 2025–2026 WinOpt Contributors

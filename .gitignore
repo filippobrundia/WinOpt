@@ -1,20 +1,18 @@
-# Log generati dalla suite sul PC dell'utente
-C:/WinOpt/
+# Dati runtime generati da WinOpt al primo avvio - mai committati
+State/Data/
+Logs/Data/
 
-# File di sistema Windows
+# Report esportati da "Esporta report diagnostico" (Documenti\WinOpt\Report
+# sull'installazione dell'utente, non nel repository - elencato qui solo
+# per chi eseguisse WinOpt direttamente dentro il repository clonato)
+Report/
+
+# PowerShell / editor
+*.ps1xml.bak
+*.log
+.vscode/
+*.user
+
+# OS
 Thumbs.db
-desktop.ini
-*.lnk
-
-# File temporanei editor
-*.tmp
-*~
 .DS_Store
-
-# Output di test locali
-test-output/
-scratch/
-
-# Chiavi o configurazioni private (non commettere mai)
-*.key
-*.secret

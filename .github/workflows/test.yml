@@ -1,0 +1,59 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    # WinOpt e la sua suite di test girano nativamente su Windows PowerShell 5.1+
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validazione sintassi PowerShell (AST) e XAML
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $psFiles = Get-ChildItem -Path '.' -Filter '*.ps1' -Recurse
+          $parseErrors = 0
+          foreach ($f in $psFiles) {
+            $tok = $null; $err = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$tok, [ref]$err)
+            if ($err -and $err.Count -gt 0) {
+              $parseErrors += $err.Count
+              Write-Host "PARSE ERROR in $($f.FullName)"
+            }
+          }
+          $guiText = Get-Content -LiteralPath 'UI\WinOpt.Gui.ps1' -Raw -Encoding UTF8
+          $xamlMatches = [regex]::Matches($guiText, "(?ms)\[xml\]\$\w+\s*=\s*@'\r?\n(.*?)\r?\n'@")
+          $xamlErrors = 0
+          foreach ($m in $xamlMatches) {
+            try { [xml]$null = $m.Groups[1].Value } catch { $xamlErrors++; Write-Host "XAML ERROR: $($_.Exception.Message)" }
+          }
+          Write-Host "Checked $($psFiles.Count) .ps1 files (errors=$parseErrors) and $($xamlMatches.Count) XAML blocks (errors=$xamlErrors)"
+          if ($parseErrors -gt 0 -or $xamlErrors -gt 0) { exit 1 }
+
+      - name: Esegui la suite di test unitari (non-LIVE / non-Sandbox)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $testFiles = Get-ChildItem -Path 'Tests' -Filter 'Test-*.ps1' -File |
+            Where-Object { $_.Name -notmatch '-LIVE\.ps1$' -and $_.Name -notmatch '-Sandbox\.ps1$' -and $_.Name -ne 'Test-Integration.ps1' } |
+            Sort-Object Name
+
+          $failed = @()
+          foreach ($file in $testFiles) {
+            Write-Host "== $($file.Name) =="
+            & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $file.FullName
+            if ($LASTEXITCODE -ne 0) { $failed += $file.Name }
+          }
+
+          if ($failed.Count -gt 0) {
+            Write-Error "Test falliti: $($failed -join ', ')"
+            exit 1
+          }
