@@ -18,6 +18,8 @@ dopo ogni scrittura) condiviso da CLI e GUI.
 
 ## Come avviarla
 
+Scarica `WinOpt_3.4.0.zip` dalla sezione [Releases](https://github.com/filippobrundia/WinOpt/releases), estrai la cartella e avvia:
+
 ```
 WinOpt.cmd
 ```
@@ -247,8 +249,8 @@ Scelte deliberate per questa versione, non bug:
 WinOpt\
   WinOpt.cmd, WinOpt.ps1     launcher (GUI con fallback CLI) e CLI
   VERSION                     versione della release (fonte unica)
-  README.md                   questo file
-  CHANGELOG.md                changelog delle release pubbliche
+  README.md / README_IT.md    documentazione EN / IT
+  CHANGELOG.md                cronologia delle release (3.4.0 prima, poi versioni precedenti)
   LICENSE                     licenza MIT
   Core\                       motore: stato, adozione, policy, verifica, orchestrazione
   Domains\                    domini di ottimizzazione (Baseline, Servizi, Update, Sicurezza, Firefox, ecc.)

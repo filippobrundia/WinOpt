@@ -17,9 +17,9 @@
 
 ---
 
-## What's new in v3.4.0 (evolution from v2.5.8)
+## WinOpt v3.4.0 — Current Release Highlights
 
-WinOpt 3.x completely rebuilds the legacy script suite around a **declarative Core engine** (`Managed` / `Unmanaged`, pre-change `AdoptionSnapshot`, post-write `VerifyEngine`, and honest rollback) shared identically by both **WPF GUI** and **CLI**:
+WinOpt 3.4.0 is built on a **declarative Core engine** (`Managed` / `Unmanaged`, pre-change `AdoptionSnapshot`, post-write `VerifyEngine`, and honest rollback) shared identically by both **WPF GUI** and **CLI**:
 
 - **WPF GUI + CLI fallback (`WinOpt.cmd`)** — automatic Light/Dark theme following Windows, async background workers, structured Action History.
 - **3 Hardware-Aware Profiles (`BALANCED` / `PERFORMANCE` / `AGGRESSIVE`)**:
@@ -44,7 +44,7 @@ WinOpt 3.x completely rebuilds the legacy script suite around a **declarative Co
 **Requirements**: Windows 11 (22H2, 23H2, 24H2, 25H2, 26H2) — Windows PowerShell 5.1+ — Portable (no installer required)
 
 ```text
-1. Download WinOpt_3.4.0_Light.zip (ready to use) or WinOpt_3.4.0_GitHub.zip (includes Tests\) from Releases
+1. Download WinOpt_3.4.0.zip from Releases (ready-to-use portable package, no repo/test files)
 2. Extract to any local folder (e.g. C:\WinOpt\)
 3. Run WinOpt.cmd (launches WPF GUI; use "WinOpt.cmd -cli" for CLI mode)
 4. Review the HardwareDetect recommendation and preview before confirming any action
@@ -79,6 +79,14 @@ WinOpt/
 ├── Assets/                          ← Application icons (WinOpt.ico / WinOpt.png)
 └── Tests/                           ← Automated unit, integration, Sandbox and LIVE test suites
 ```
+
+---
+
+## Release History
+
+- **v3.4.0 (current)** — Hardware-aware profile cleanup for Windows 11 22H2–26H2, reversible telemetry `ScheduledTasksDomain`, Edge Core refinements (`NetworkPredictionOptions = 2`, `SleepingTabsTimeout = 300` in `AGGRESSIVE`), OneDrive 3-state (incl. Uninstall), deep native Windows CLI Clean, Startup Optimizer v2 (`Run` + Startup folder + MSIX), ArtCraft Launcher on-demand MSI + `winget upgrade --all`, graceful Firefox close. See [CHANGELOG.md](CHANGELOG.md).
+- **v3.3.0** — Unified declarative 3.x architecture with WPF GUI + CLI backend, HardwareDetect, independent Windows/Edge UIUX, Firefox Smart Tuned, Diagnostics, Maintenance, AppX Debloat, Software Manager, and Action History.
+- **v2.5.8 / v2.5.7 (legacy)** — Previous script-based releases (`Modules\` + `LAUNCHER.cmd`), preserved in [Releases](https://github.com/filippobrundia/WinOpt/releases) for historical reference.
 
 ---
 
